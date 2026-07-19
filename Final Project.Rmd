@@ -1,0 +1,447 @@
+---
+title: "Final Project"
+author: "Madison Schultz"
+date: "2025-06-01"
+output:
+  pdf_document:
+    latex_engine: xelatex
+
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction
+Have you thought about what effects the flight length of a paper airplane? This experiment will look at how different factors affect the flight length of a paper airplane. The study of paper airplanes is important because it can be used to showcase and study different important concepts. The goal of this experiment was to look at how the different factors of placing a paperclip on different parts of the paper airplane affects how far it goes. This is important because it has implications on the aerodynamics and physics that affect the plane. By looking at the distance it travels with different factors you are investigating how they affect the flight length of a paper airplane. This gives bigger implications concepts that can apply to anything that has flight.     
+
+For instance, the use of studying paper airplanes can help show the concept of waterfall and agile principles (Frydenberg et.al., 2018). In building an experiment students were able to look at the roles, processes, and challenges of all the principles that they are looking at (Frydenberg et.al., 2018). This shows how studying paper airplanes showcases real world concepts like waterfall and agile principles. Another example of why it is important is because by looking at different factors that influence the flight of the paper airplane you are able to make prediction models for paper airplanes. This means that by looking at the flight of a paper airplane you are able to make models that can be used to make prediction tools for tinkering and designing paper airplanes. It does this by understanding the role that "unsteady aerodynamic forces and moments inflight dynamics, stability and performance of the paper airplane" (Gurnani et al, 2019).  
+
+Through looking at paper airplanes you can look at the aerodynamics of it which can be simplified models of mirco air vehicles (Schlueter et al, 2014). Since this vehicles typically have poor aerodynamic efficiency you are able to study a specific design of paper airplanes in order to change certain parts to make it better (Schlueter et al, 2014). Looking at the aerodynamics of the paper airplane can be used to make greater implications to general aerodynamics and used to discover how to make something more efficient (Schlueter et al, 2014). This problem is investigated in multiple studies to look to fix it because of its small wingspan which do not allow for good lift efficiently (Chang et al, 2023). This means that paper airplanes are used in order to investigate methods to improve micro aerial vehicle designs (Chang et al, 2023).  
+
+Throughout this report it will be showcasing how the factors of placing paperclips on different parts of the paper airplane affect the length that a paper airplane travels. This is important because looking at paper airplanes can help experiment to better improve the aerodynamics of certain planes and also showcase the physics of a paper airplane. 
+
+
+# Methods
+To obtain the data paper clips were placed on different parts of the paper airplane and then thrown so that the length it traveled could be measured. To decide where to place the paper airplanes, three areas of the paper airplane were chosen creating the 3 different factors in this experiment. Each factor had two options being yes, meaning a paperclip was placed in that spot, or no, meaning a paperclip was not placed in that spot. The three different spots that the paperclip was placed has on the front, middle or the rear. To measure the paper airplane, they were thrown from the same spot and then measured by how far that it travel. To ensure accurate measurements of the paper airplane, they were only measured in one direction of travel. This means that if a paper airplane went to the side that distance was not measured instead the distance forward that it went was measured.  
+
+```{r, fig.align = "center",out.width = "30%", fig.show = "hold"}
+knitr::include_graphics(c("image1.jpeg", "image2.jpeg"))
+```
+These pictures show the space that the data was collected in and how the paper airplanes were measured.  
+
+
+To first obtain the sample size, to ensure that enough data was collected, a pilot study was conducted. To do this, two full replicates were done. A replicate is one of each combination of all of the factors. To randomize the data every data point that was going to be collected in the pilot study was randomized in an order.
+
+```{r}
+set.seed(612025)
+
+trials <- rep(c("nymyry", "nymnry", "nymyrn", "nymnrn", "nnmyry", "nnmnry", "nnmyrn", "nnmnrn"), 2)
+
+ordered_trials <- sample(trials)
+mat <- matrix(ordered_trials, nrow = 8, byrow = TRUE)
+
+knitr::kable(as.data.frame(t(mat)))
+```
+In the code above the different combinations of the pilot study were randomized into an order. The data points were then collected in that order. The combinations are displaced as the first, third, and fifth letter being where the paperclip should be placed. So n means nose, m means middle, and r means rear. The second, fourth, and sixth letter means if the paperclip should be placed on the paper airplane. So y means yes and n means no. So "nymnry" means that a paperclip should be placed on the nose and the rear and no paperclip should be placed in the middle.  
+
+From this a sample size of 7 replicates was calculated and the same process of how the pilot study data was collected was used on the full sample size. 
+```{r}
+trials <- rep(c("nymyry", "nymnry", "nymyrn", "nymnrn", "nnmyry", "nnmnry", "nnmyrn", "nnmnrn"), 7)
+
+ordered_trials <- sample(trials)
+mat <- matrix(ordered_trials, nrow = 8, byrow = TRUE)
+
+knitr::kable(as.data.frame(t(mat)))
+```
+This code shows how the sample size of the full experiment was randomized and the same meaning of the different letters is used from the pilot study.  
+
+
+In order to analyze the data, a multiple linear regression model is used in order to look at all of the individual factors and their interaction. To do this multiple assumptions are made in order to use this model. The first assumption of the data is normality. This means that the data follows a normal distribution. The next assumption is that there is no structure to the data meaning that the values don't go systematically up or down as the data is collected over time. The last assumption is equal variances among the different variables. An assumption that might not be met in this dataset is that there is no structure. Since the same paper airplane was thrown the entire time, it started to get bent and beat up. This means that as the experiment was going it could have impacted the flight length of the paper airplanes as the data was being collected. This would have given the data structure meaning that it would not fit the assumptions.  
+
+An issue that could have come up with the data collection was since the pathway of where the paper airplanes were being thrown was small and there was furniture and walls around it. The paper airplane could have fit those things affecting the flight length. Another issue that could have come up is that since the same paper airplane was through 56 times as the data was being collected the front of the paper airplane was becoming bent meaning that it could have affected the flight length of the paper airplanes. 
+
+# Results
+In this section it will walk through the analysis of the data that was collected from the flight lenghts of paper airplanes. In the code below we are importing all of the data collected into the pilot study into a data frame. 
+```{r}
+nose_yes <- c(121.25, 107.5, 184.5, 171.3, 106.5, 119.75, 158.2, 142.8)
+nose_no <- c(154.4, 167.1, 134.2, 139.7, 140.4, 158.6, 120.1, 135)
+
+pilot_df <- data.frame(
+  length = c(nose_yes, nose_no),
+  nose = c(rep("yes", 8), rep("no", 8)),
+  middle = rep(c(rep("yes", 4), rep("no", 4)), 2),
+  rear = rep(c(rep("yes", 2), rep("no", 2)), 4)
+)
+
+library(dplyr)
+library(tidyr)
+pilot_df_indexed <- pilot_df %>%
+  group_by(nose, middle, rear) %>%
+  mutate(obs = row_number()) %>%
+  ungroup()
+
+pilot_wide <- pilot_df_indexed %>%
+  pivot_wider(
+    names_from = obs,
+    values_from = length,
+    names_prefix = "length "
+  )
+knitr::kable(pilot_wide)
+```
+The table above shows the data that was collected in the pilot study displayed with each combination of the factors. After the data was placed into a data frame a linear model. The values of the beta means and standard error are used in order to do a sample size calculation. The mean values of all the betas and 3 different values of a standard error value are used to run a power analysis on the estimates from the pilot study. The sample size calculations can be seen below. 
+
+
+```{r, out.width = "75%"}
+pilot_model <- lm(length ~ nose*middle*rear, data = pilot_df)
+output <- signif(summary(pilot_model)$coefficients, 4)
+output[,] <- as.character(output[,])
+knitr::kable(output)
+
+source("power_factorial_23.R")
+beta_mean <- c(130, 20, 10, 20, 20, -60, 2, -30)
+beta_se1 <- rep(10, 8)
+beta_se2 <- rep(15, 8)
+beta_se3 <- rep(20, 8)
+
+replicates <- seq(2, 10)
+
+power1 <- NA
+power2 <- NA
+power3 <- NA
+for(i in replicates){
+  power1[i-1] <- power_factorial_23(beta_mean, beta_se1, replicates = i)
+  power2[i-1] <- power_factorial_23(beta_mean, beta_se2, replicates = i)
+  power3[i-1] <- power_factorial_23(beta_mean, beta_se3, replicates = i)
+}
+
+power_values <- data.frame(
+  power = c(power1, power2, power3),
+  replicates = rep(replicates, 3),
+  beta_se = c(rep("10", 9), rep("15", 9), rep("20", 9))
+)
+
+library(ggplot2)
+ggplot(data = power_values, mapping=aes(x = replicates, y = power, 
+                                        group = beta_se, color = beta_se)) +
+  geom_point() + geom_line()
+```
+The graph above shows that when the best case scenario, when standard error equals 10, the amount of replicates that is needed is 3 to get at least 80% power. But when the worst case scenario, when standard error equals 20, the amount of replicates needed is 7 to get at least 80% power. Because of that when collecting the data 7 replicates were used. 
+
+
+
+```{r}
+nose_yes <- c(158.3, 120.7, 154.9, 162.7, 160.5, 143.7, 122.5, 142.8, 136.7, 152.4, 
+              169.8, 154.5, 127.1, 137, 119.8, 148.4, 151.1, 146.5, 150.3, 153.8, 
+              122.2, 162.4, 167.9, 124.2, 164.6, 168.1, 167.4, 140.5)
+nose_no <- c(107.9, 108.2, 124, 133.1, 142.2, 134.8, 132.9, 160.5, 124.3, 110.9, 
+             123.7, 147.5, 119.7, 138.4, 134.4, 147.9, 146.3, 150.7, 140, 129.8, 
+             140.4, 153.1, 145.5, 145.8, 155.9, 135.2, 164.9, 149.6)
+
+airplane_df <- data.frame(
+  length = c(nose_yes, nose_no),
+  nose = c(rep("yes", 28), rep("no", 28)),
+  middle = rep(c(rep("yes", 14), rep("no", 14)), 2),
+  rear = rep(c(rep("yes", 7), rep("no", 7)), 4)
+)
+
+airplane_df_indexed <- airplane_df %>%
+  group_by(nose, middle, rear) %>%
+  mutate(obs = row_number()) %>%
+  ungroup()
+
+airplane_wide <- airplane_df_indexed %>%
+  pivot_wider(
+    names_from = obs,
+    values_from = length,
+    names_prefix = "length "
+  )
+knitr::kable(airplane_wide)
+```
+Above places all of the data collected from the full experiment into a data frame and displays it in a table to showcase the data. 
+
+
+```{r, out.width = "75%"}
+ggplot(data = airplane_df, mapping = aes(x = nose, y = length, color = middle)) +
+  geom_jitter(width = 0.15, height = 0) +
+  facet_grid(cols = vars(rear)) +
+  ggtitle("Flight of Paper Airplane Length based on Three Factors")
+```
+This graph displays the full experiment data. In this you can see that when there is no paperclip on the nose of the paper airplane it doesn't go as far as it does when there is a paperclip on the nose of the paper airplane. When there is no paperclip on the middle of the paper airplane it goes farther than it does when there is a paperclip. 
+
+
+```{r, out.width = "75%"}
+ggplot(data = airplane_df, mapping = aes(x = nose, y = length)) +
+  geom_point() + facet_grid(middle ~ rear)
+```
+This is another graph to showcase the data. This shows that some of the combinations are not similar to each other than others. Meaning that some have more spread than the othes. It shows that no paperclip on the nose but having a paperclip on the middle and the rear typically go the least amoutn of distance. 
+
+```{r}
+model1 <- lm(length ~ nose*middle*rear, data = airplane_df)
+output1 <- signif(summary(model1)$coefficients, 4)
+output1[,] <- as.character(output1[,])
+knitr::kable(output1)
+
+output2 <- signif(summary(model1)$fstatistic, 4)
+output2_df <- data.frame(
+  Value = c(output2, pf(summary(model1)$fstatistic[1], summary(model1)$fstatistic[2], 
+                        summary(model1)$fstatistic[3], lower.tail = FALSE)),
+  row.names = c("F value", "df numerator", "df denominator", "p value")
+)
+knitr::kable(output2_df)
+```
+After the data has been visualized. A linear model is run on the data set. The output from that model can be seen above. The following conclusions can be drawn from the p-values from the linear model. 
+
+The p-value, `r pf(summary(model1)$fstatistic[1], summary(model1)$fstatistic[2], summary(model1)$fstatistic[3], lower.tail = FALSE)`, which is less than $\alpha = 0.05$ so there is statistically significant evidence that the factors have an impact the flight length of the paper airplanes and that there are interactions between the factors. 
+
+The p-value of $\beta_1$ is `r summary(model1)$coefficients [2, 4]` which is greater than $\alpha = 0.0167$ so the impact of the the paperclip being on the nose is not statistically significant on the flight length of a paper airplane. 
+
+The p-value of $\beta_2$ is `r summary(model1)$coefficients [3, 4]` which is greater than $\alpha = 0.0167$ so the impact of the the paperclip being on the middle is not statistically significant on the flight length of a paper airplane. 
+
+The p-value of $\beta_3$ is `r summary(model1)$coefficients [4, 4]` which is greater than $\alpha = 0.0167$ so the impact of the the paperclip being on the rear is not statistically significant on the flight length of a paper airplane. 
+
+The p-value of $\beta_4$ is `r summary(model1)$coefficients [5, 4]` which is greater than $\alpha = 0.0167$ so there is no statistically significant interaction between the paperclip being on the nose and the middle of the paper airplane.
+
+The p-value of $\beta_5$ is `r summary(model1)$coefficients [6, 4]` which is greater than $\alpha = 0.0167$ so there is no statistically significant interaction between the paperclip being on the nose and the rear of the paper airplane.
+
+The p-value of $\beta_6$ is `r summary(model1)$coefficients [7, 4]` which is greater than $\alpha = 0.0167$ so there is no statistically significant interaction between the paperclip being on the middle and the rear of the paper airplane.
+
+The p-value of $\beta_7$ is `r summary(model1)$coefficients [8, 4]` which is greater than $\alpha = 0.0167$ so there is not statistically significant interaction between all of the factors.
+
+After making the conclusions based on the p-values, we will move onto model checking to see if the dataset meets all of the assumptions that are made when using a linear model. The first assumption we will test is normality, meaning that the data has a normal distribution. The first graph is a histogram of the residuals, this graph shows that the data sort of follows a normal distribution it just might not have enough data points to fully show it. The second graph shows that the data does follow a normal distribution as the residuals mostly lie on the line of best fit. 
+```{r, out.width = "50%"}
+hist(model1$residuals, xlab = "residuals", main = "Airplane Flight Length Residuals")
+
+qqnorm(model1$residuals)
+qqline(model1$residuals)
+
+shapiro.test(model1$residuals)
+```
+Next a Shapiro-Wilk normality test is run which provide the following conclusion. At $\alpha = 0.05$, we conclude that there is not statistically significant evidence that the residuals do not follow a normal distribution. Since the dataset passes all of the tests of normality it meets this assumption that was made. The next assumption that is being tested is looking to see that the data has no structure. This means that as the data is collected it doesn't systematically go up or down. 
+
+```{r, out.width = "50%"}
+x <- 1:length(model1$residuals)
+plot(model1$residuals ~ x, ylab = "residuals", cex.lab = 2,
+     main = "Residuals vs. order of data collection", cex.main = 2)
+```
+When looking at this graph there are no apparent patterns in the graph on the previous slide, so there are no concerns about structure to the data that we are able to detect. This means that it passes this assumption. The last assumption that is being tested is that there is equal variance. This is down by plotting the models residuals versus fitted values. 
+
+```{r, out.width = "50%"}
+plot(model1$residuals ~ model1$fitted.values, 
+     xlab = "fitted values", ylab = "residuals", cex.lab = 2,
+     main = "Residuals vs. fitted values", cex.main = 2)
+```
+This graph shows that the data does not have equal variance. You can see this because the spread of the data is different between the different lines. This means that the assumption of equal variance has not been met. This means that the assumptions of the linear model were not met. This means that the linear model is not accurate because it makes assumptions that are not actually true. To get accurate p-values to draw accurate conclusions we will now perform a permutation test. 
+
+First we perform a permutation test on the overall p-value of the model. 
+```{r}
+perm_f <- NA
+reps <- 10000
+
+for(i in 1:reps){
+  perm_data <- airplane_df
+  perm_data$length <- sample(perm_data$length)
+  
+  perm_model <- lm(length ~ nose*middle*rear, data = perm_data)
+  perm_f[i] <- summary(perm_model)$fstatistic[1]
+}
+
+# Compare data value to the permutaed null distribution
+F <- summary(model1)$fstatistic[1]
+cat("The overall p-value is ", sum(perm_f >= F) / reps)
+```
+The overall p-value you get is 0 which means that it is less than 1/10,000. At $\alpha = 0.05$ you reject the null hypothesis meaning that at least one of the predictors are statistically significant to the model. 
+
+The next permutation we will run is on the predictor of having a paperclip on the nose of the paper airplane.
+```{r}
+perm_F <- NA
+reps <- 10000
+
+for(i in 1:reps){
+  perm_data <- airplane_df
+  perm_data$length <- sample(perm_data$length)
+  
+  perm_null <- lm(length ~ middle*rear, data = perm_data)
+  perm_model <- lm(length ~ nose*middle*rear, data = perm_data)
+  
+  perm_F[i] <- anova(perm_null, perm_model)$F[2]
+  
+  if(is.na(perm_F[i])){
+    perm_F[i] <- 0
+  }
+}
+
+null_model1 <- lm(length ~ middle*rear, data = airplane_df)
+full_model <- lm(length ~ nose*middle*rear, data = airplane_df)
+
+cat("The p-value from the predictor nose is ", sum(perm_F >= anova(null_model1, full_model)$F[2]) / reps)
+```
+At $\alpha = 0.0167$ you fail to reject the null hypothesis meaning that the paperclip on the nose is not statistically significant and its interactions.
+
+The next permutation we will run is on the predictor of having a paperclip on the middle of the paper airplane.
+```{r}
+perm_F <- NA
+reps <- 10000
+
+for(i in 1:reps){
+  perm_data <- airplane_df
+  perm_data$length <- sample(perm_data$length)
+  
+  perm_null <- lm(length ~ nose*rear, data = perm_data)
+  perm_model <- lm(length ~ nose*middle*rear, data = perm_data)
+  
+  perm_F[i] <- anova(perm_null, perm_model)$F[2]
+  
+  if(is.na(perm_F[i])){
+    perm_F[i] <- 0
+  }
+}
+
+null_model2 <- lm(length ~ nose*rear, data = airplane_df)
+full_model <- lm(length ~ nose*middle*rear, data = airplane_df)
+
+cat("The p-value from the predictor nose is ", sum(perm_F >= anova(null_model2, full_model)$F[2]) / reps)
+```
+At $\alpha = 0.0167$ you fail to reject the null hypothesis meaning that the paperclip on the middle is not statistically significant and its interactions.
+
+The next permutation we will run is on the predictor of having a paperclip on the rear of the paper airplane.
+```{r}
+perm_F <- NA
+reps <- 10000
+
+for(i in 1:reps){
+  perm_data <- airplane_df
+  perm_data$length <- sample(perm_data$length)
+  
+  perm_null <- lm(length ~ nose*middle, data = perm_data)
+  perm_model <- lm(length ~ nose*middle*rear, data = perm_data)
+  
+  perm_F[i] <- anova(perm_null, perm_model)$F[2]
+  
+  if(is.na(perm_F[i])){
+    perm_F[i] <- 0
+  }
+}
+
+null_model3 <- lm(length ~ nose*middle, data = airplane_df)
+full_model <- lm(length ~ nose*middle*rear, data = airplane_df)
+
+cat("The p-value from the predictor nose is ", sum(perm_F >= anova(null_model3, full_model)$F[2]) / reps)
+```
+At $\alpha = 0.0167$ you fail to reject the null hypothesis meaning that the paperclip on the rear is not statistically significant and its interactions.
+
+The next permutation we will run is on the predictor of the interaction between having a paperclip on the nose and the middle of the paper airplane.
+```{r}
+perm_F <- NA
+reps <- 10000
+
+for(i in 1:reps){
+  perm_data <- airplane_df
+  perm_data$length <- sample(perm_data$length)
+  
+  perm_null <- lm(length ~ nose + middle + rear + nose*rear + middle*rear, data = perm_data)
+  perm_model <- lm(length ~ nose*middle*rear, data = perm_data)
+  
+  perm_F[i] <- anova(perm_null, perm_model)$F[2]
+  
+  if(is.na(perm_F[i])){
+    perm_F[i] <- 0
+  }
+}
+null_model4 <- lm(length ~ nose + middle + rear + nose*rear + middle*rear, data = airplane_df)
+full_model <- lm(length ~ nose*middle*rear, data = airplane_df)
+
+cat("The p-value from the predictor nose is ", sum(perm_F >= anova(null_model4, full_model)$F[2]) / reps)
+```
+At $\alpha = 0.0167$ you fail to reject the null hypothesis meaning that the interaction between the paperclip being on the nose and the middle is not statistically significant.
+
+The next permutation we will run is on the predictor of the interaction between having a paperclip on the nose and the rear of the paper airplane.
+```{r}
+perm_F <- NA
+reps <- 10000
+
+for(i in 1:reps){
+  perm_data <- airplane_df
+  perm_data$length <- sample(perm_data$length)
+  
+  perm_null <- lm(length ~ nose + middle + rear + nose*middle + middle*rear, data = perm_data)
+  perm_model <- lm(length ~ nose*middle*rear, data = perm_data)
+  
+  perm_F[i] <- anova(perm_null, perm_model)$F[2]
+  
+  if(is.na(perm_F[i])){
+    perm_F[i] <- 0
+  }
+}
+null_model5 <- lm(length ~ nose + middle + rear + nose*middle + middle*rear, data = airplane_df)
+full_model <- lm(length ~ nose*middle*rear, data = airplane_df)
+
+cat("The p-value from the predictor nose is ", sum(perm_F >= anova(null_model5, full_model)$F[2]) / reps)
+```
+At $\alpha = 0.0167$ you fail to reject the null hypothesis meaning that the interaction between the paperclip being on the nose and the rear is not statistically significant.
+
+The next permutation we will run is on the predictor of the interaction between having a paperclip on the middle and the rear of the paper airplane.
+```{r}
+perm_F <- NA
+reps <- 10000
+
+for(i in 1:reps){
+  perm_data <- airplane_df
+  perm_data$length <- sample(perm_data$length)
+  
+  perm_null <- lm(length ~ nose + middle + rear + nose*middle + nose*rear, data = perm_data)
+  perm_model <- lm(length ~ nose*middle*rear, data = perm_data)
+  
+  perm_F[i] <- anova(perm_null, perm_model)$F[2]
+  
+  if(is.na(perm_F[i])){
+    perm_F[i] <- 0
+  }
+}
+null_model6 <- lm(length ~ nose + middle + rear + nose*middle + nose*rear, data = airplane_df)
+full_model <- lm(length ~ nose*middle*rear, data = airplane_df)
+
+cat("The p-value from the predictor nose is ", sum(perm_F >= anova(null_model6, full_model)$F[2]) / reps)
+```
+At $\alpha = 0.0167$ you fail to reject the null hypothesis meaning that the interaction between the paperclip being on the middle and the rear is not statistically significant.
+
+
+The last permutation we will run is on the predictor is the interaction between all of the factors.
+```{r}
+perm_F <- NA
+reps <- 10000
+
+for(i in 1:reps){
+  perm_data <- airplane_df
+  perm_data$length <- sample(perm_data$length)
+  
+  perm_null <- lm(length ~ nose*middle + nose*rear + middle*rear, data = perm_data)
+  perm_model <- lm(length ~ nose*middle*rear, data = perm_data)
+  
+  perm_F[i] <- anova(perm_null, perm_model)$F[2]
+  
+  if(is.na(perm_F[i])){
+    perm_F[i] <- 0
+  }
+}
+null_model7 <- lm(length ~ nose*middle + nose*rear + middle*rear, data = airplane_df)
+full_model <- lm(length ~ nose*middle*rear, data = airplane_df)
+
+cat("The p-value from the predictor nose is ", sum(perm_F >= anova(null_model7, full_model)$F[2]) / reps)
+```
+At $\alpha = 0.0167$ you fail to reject the null hypothesis meaning that the interaction between all the factors is not statistically significant.
+
+
+# Discussion
+After completing the statistical analysis it was seen that none of the factors or their interactions have a statistically significant effect on the flight length of a paper airplane. This means that placing any number of paperclips all over the paper airplane does not affect how far the paper airplane will go. The broader implications of this is that the different weight distributions that come from the placing of the paperclips does not have a large effect on the length a paper airplane will go. The implications of what was found during this experiment can be used to make different conclusions about the aerodynamics and the physics of the paper airplane. One issue that came up was that the data that was collected in the full experiment did not meet the assumption of equal variance. This means that the conclusions that were drawn from the linear model were not accurate as they made an assumption that was not true. This was addressed by running a permutation test on all of the predictors in the model.  
+
+There were also different issues that could have come up during data collection. Such as the space that the data was collected it may have affected the flight of the paper airplane because the paper airplane may have run into something. This would affect the conclusions of the data because all of the outside factors were not eliminated. Another issue that occurred during data collection is that the paper airplane would get bent when it was thrown. Since there were so many throws that had to take place in order to collect all of the data, all of the damage that was happening to the paper airplane could have affected the flight lengths of the data over time. Another issue is that there was no marking on the paper airplane to indicate where the paperclip should go. This means that the paperclip was being placed in the general same area but was not always placed in the exact same location. 
+
+# References
+Chang, Min, et al. "Flow analysis on the ventral gap of a paper airplane." Proceedings of the Institution of Mechanical Engineers, Part C: Journal of Mechanical Engineering Science 237.18 (2023): 4131-4140.  
+
+Frydenberg, Mark, David J. Yates, and Julie S. Kukesh. "Sprint, Then Fly: Teaching Agile Methodologies with Paper Airplanes." Information Systems Education Journal 16.5 (2018): 22-36.  
+
+Gurnani, S., and M. Damodaran. "Computational aeromechanics of paper airplanes." Journal of Aircraft 56.5 (2019): 2070-2079.  
+
+Schlueter, Joerg U. "Aerodynamic study of the dart paper airplane for micro air vehicle application." Proceedings of the Institution of Mechanical Engineers, Part G: Journal of Aerospace Engineering 228.4 (2014): 567-576.
